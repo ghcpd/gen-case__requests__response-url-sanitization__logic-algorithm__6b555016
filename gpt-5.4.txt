@@ -1,0 +1,1020 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `6976b99a-678a-47bb-b1ba-0b063fb1a562`  
+> - **Started:** 4/23/2026, 2:02:20 AM  
+> - **Duration:** 1m 7s  
+> - **Exported:** 4/23/2026, 2:03:28 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_05bed89f.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_05bed89f.txt.**
+
+/tmp/prompt_05bed89f.txt
+
+<details>
+<summary>66 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo  (read & edit files here)
+8. - Docker container: bugbash-f07435b0  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## URL fragments lost after upgrading requests
+12. 
+13. Hi all,
+14. 
+15. I just upgraded to the latest version of requests and noticed something odd. I have a web app that uses URL fragments (the `#` part of URLs) and after the upgrade, the fragment portion of URLs is being silently dropped from the response.
+16. 
+17. For example, I'm making a request to a URL like `https://myapp.example.com/documents/view/#section=intro&page=3` and following a couple of redirects. Previously the `response.url` would preserve the fragment at the end, but now it's just returning the URL without anything after the `#`. So instead of getting back something like `https://myapp.example.com/final-page/#section=intro`, I'm just getting `https://myapp.example.com/final-page/`.
+18. 
+19. This is causing problems downstream in my app because I use the response URL to build links for my users, and the fragment info is important for deep-linking into specific sections of pages.
+20. 
+21. Here's roughly what I'm doing:
+22. 
+23. ```python
+24. import requests
+25. 
+26. r = requests.get('https://myapp.example.com/documents/view/#section=intro')
+27. print(r.url)  # Fragment is now missing!
+28. ```
+29. 
+30. I'm pretty sure this worked fine before the upgrade. I'm on Python 3.10 and also tried 3.11, same issue on both.
+31. 
+32. I'm not sure what could have changed. Maybe some URL parsing dependency got updated? Or maybe there's a new normalization step that's being too aggressive? I checked my urllib3 version and it seems fine.
+33. 
+34. This happens even with simple requests that don't involve redirects, but it's especially annoying with redirect chains because the fragments used to get carried over correctly between redirects.
+35. 
+36. Any ideas? Is this intentional or a regression?
+37. 
+38. Thanks!
+39. 
+40. ## Setup (if needed)
+41. ```bash
+42. docker exec bugbash-f07435b0 bash -c "cd /repo && pip install -e ."
+43. ```
+44. 
+45. ## Testing
+46. Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo are immediately visible
+47. in the container. No sync step is needed.
+48. ```bash
+49. docker exec bugbash-f07435b0 bash -c "cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs"
+50. ```
+51. 
+52. ## Workflow
+53. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo.
+54.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo.
+57. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+58.    docker exec bugbash-f07435b0 bash -c "cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs"
+59. 5. **Iterate** until all tests pass.
+60. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo && git diff` to output the final patch.
+61. 
+62. IMPORTANT:
+63. - Only modify files necessary to fix the bug.
+64. - Do NOT refactor or change unrelated code.
+65. - Ensure ALL existing tests still pass.
+66.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue and I’m narrowing it to where `response.url` is assembled and updated through redirects. Next I’m tracing fragment handling in the request/response flow before patching anything.
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "fragment|urldefragment|urlparse|urlunparse|urlsplit|urlunsplit|parse_url|requote_uri",
+  "path": "/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>59 lines</summary>
+
+```
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:18:from .compat import Mapping, cookielib, urljoin, urlparse
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:48:    requote_uri,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:130:        old_parsed = urlparse(old_url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:131:        new_parsed = urlparse(new_url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:177:        previous_fragment = urlparse(req.url).fragment
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:200:                parsed_rurl = urlparse(resp.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:203:            # Normalize url case and attach previous fragment if needed (RFC 7231 7.1.2)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:204:            parsed = urlparse(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:205:            if parsed.fragment == "" and previous_fragment:
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:206:                parsed = parsed._replace(fragment=previous_fragment)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:207:            elif parsed.fragment:
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:208:                previous_fragment = parsed.fragment
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:215:                url = urljoin(resp.url, requote_uri(url))
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:217:                url = requote_uri(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:315:        scheme = urlparse(prepared_request.url).scheme
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py:25:from urllib3.util import parse_url
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py:38:    urlsplit,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py:39:    urlunparse,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py:65:    requote_uri,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py:93:        p = urlsplit(self.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py:435:            scheme, auth, host, port, path, query, fragment = parse_url(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py:482:        url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/cookies.py:15:from .compat import Morsel, MutableMapping, cookielib, urlparse, urlunparse
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/cookies.py:38:        self.type = urlparse(self._r.url).scheme
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/cookies.py:44:        return urlparse(self._r.url).netloc
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/cookies.py:56:        parsed = urlparse(self._r.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/cookies.py:58:        return urlunparse(
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/cookies.py:65:                parsed.fragment,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/auth.py:17:from .compat import basestring, str, urlparse
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/auth.py:183:        p_parsed = urlparse(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:30:from urllib3.util import parse_url
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:34:from .compat import basestring, urlparse
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:85:    parsed_request_url = urlparse(request.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:465:            proxy_url = parse_url(proxy)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:508:            proxy_url = parse_url(proxy)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:518:            parsed = urlparse(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:549:        scheme = urlparse(request.url).scheme
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:554:            proxy_scheme = urlparse(proxy).scheme.lower()
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/compat.py:89:    urlparse,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/compat.py:90:    urlsplit,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/compat.py:91:    urlunparse,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:22:from urllib3.util import make_headers, parse_url
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:47:    urlparse,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:48:    urlunparse,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:230:        ri = urlparse(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:647:def requote_uri(uri):
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:769:    parsed = urlparse(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:832:    urlparts = urlparse(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:864:    scheme = urlparse(url).scheme
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:982:    parsed = parse_url(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:983:    scheme, auth, host, port, path, query, fragment = parsed
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:985:    # A defect in urlparse determines that there isn't a netloc present in some
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:988:    # maintained with parse_url for backwards compatibility.
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:994:        # parse_url doesn't provide the netloc with auth
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:1002:    return urlunparse((scheme, netloc, path, "", query, fragment))
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:1011:    parsed = urlparse(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:1053:    Given a url remove the fragment and the authentication part.
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:1057:    scheme, netloc, path, params, query, fragment = urlparse(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:1065:    return urlunparse((scheme, netloc, path, params, query, ""))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo**
+
+"src/**/*.py" in /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo
+
+<details>
+<summary>18 matches</summary>
+
+```
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/hooks.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/packages.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/compat.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/help.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/auth.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/_internal_utils.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/__init__.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/structures.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/__version__.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/cookies.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/exceptions.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/api.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/certs.py
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/status_codes.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `bash`
+
+**Check git status and run baseline targeted tests**
+
+$ cd /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo && git --no-pager status --short && docker exec bugbash-f07435b0 bash -lc 'cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs'
+
+<details>
+<summary>56 lines</summary>
+
+```
+?? final_prompt.txt
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 2 items
+
+tests/test_lowlevel.py::test_fragment_update_on_redirect FAILED
+
+=================================== FAILURES ===================================
+_______________________ test_fragment_update_on_redirect _______________________
+
+    def test_fragment_update_on_redirect():
+        """Verify we only append previous fragment if one doesn't exist on new
+        location. If a new fragment is encountered in a Location header, it should
+        be added to all subsequent requests.
+        """
+    
+        def response_handler(sock):
+            consume_socket_content(sock, timeout=0.5)
+            sock.send(
+                b'HTTP/1.1 302 FOUND\r\n'
+                b'Content-Length: 0\r\n'
+                b'Location: /get#relevant-section\r\n\r\n'
+            )
+            consume_socket_content(sock, timeout=0.5)
+            sock.send(
+                b'HTTP/1.1 302 FOUND\r\n'
+                b'Content-Length: 0\r\n'
+                b'Location: /final-url/\r\n\r\n'
+            )
+            consume_socket_content(sock, timeout=0.5)
+            sock.send(
+                b'HTTP/1.1 200 OK\r\n\r\n'
+            )
+    
+        close_server = threading.Event()
+        server = Server(response_handler, wait_to_close_event=close_server)
+    
+        with server as (host, port):
+            url = f'http://{host}:{port}/path/to/thing/#view=edit&token=hunter2'
+            r = requests.get(url)
+    
+            assert r.status_code == 200
+            assert len(r.history) == 2
+            assert r.history[0].request.url == url
+    
+            # Verify we haven't overwritten the location with our previous fragment.
+            assert r.history[1].request.url == f'http://{host}:{port}/get#relevant-section'
+            # Verify previous fragment is used and not the original.
+>           assert r.url == f'http://{host}:{port}/final-url/#relevant-section'
+E           AssertionError: assert 'http://local...47/final-url/' == 'http://local...evant-section'
+E             
+E             - http://localhost:50547/final-url/#relevant-section
+E             ?                                  -----------------
+E             + http://localhost:50547/final-url/
+
+tests/test_lowlevel.py:402: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_lowlevel.py::test_fragment_update_on_redirect - AssertionEr...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 1.91s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+The redirect path already carries fragment state in `sessions.py`, so the missing piece is likely later when the final `Response.url` is populated from urllib3. I’m reading those exact spots now.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py (lines 160-235)
+
+<details>
+<summary>76 lines</summary>
+
+```
+160.     def resolve_redirects(
+161.         self,
+162.         resp,
+163.         req,
+164.         stream=False,
+165.         timeout=None,
+166.         verify=True,
+167.         cert=None,
+168.         proxies=None,
+169.         yield_requests=False,
+170.         **adapter_kwargs,
+171.     ):
+172.         """Receives a Response. Returns a generator of Responses or Requests."""
+173. 
+174.         hist = []  # keep track of history
+175. 
+176.         url = self.get_redirect_target(resp)
+177.         previous_fragment = urlparse(req.url).fragment
+178.         while url:
+179.             prepared_request = req.copy()
+180. 
+181.             # Update history and keep track of redirects.
+182.             resp.history = hist[:]
+183.             hist.append(resp)
+184. 
+185.             try:
+186.                 resp.content  # Consume socket so it can be released
+187.             except (ChunkedEncodingError, ContentDecodingError, RuntimeError):
+188.                 resp.raw.read(decode_content=False)
+189. 
+190.             if len(resp.history) >= self.max_redirects:
+191.                 raise TooManyRedirects(
+192.                     f"Exceeded {self.max_redirects} redirects.", response=resp
+193.                 )
+194. 
+195.             # Release the connection back into the pool.
+196.             resp.close()
+197. 
+198.             # Handle redirection without scheme (see: RFC 1808 Section 4)
+199.             if url.startswith("//"):
+200.                 parsed_rurl = urlparse(resp.url)
+201.                 url = ":".join([to_native_string(parsed_rurl.scheme), url])
+202. 
+203.             # Normalize url case and attach previous fragment if needed (RFC 7231 7.1.2)
+204.             parsed = urlparse(url)
+205.             if parsed.fragment == "" and previous_fragment:
+206.                 parsed = parsed._replace(fragment=previous_fragment)
+207.             elif parsed.fragment:
+208.                 previous_fragment = parsed.fragment
+209.             url = parsed.geturl()
+210. 
+211.             # Facilitate relative 'location' headers, as allowed by RFC 7231.
+212.             # (e.g. '/path/to/resource' instead of 'http://domain.tld/path/to/resource')
+213.             # Compliant with RFC3986, we percent encode the url.
+214.             if not parsed.netloc:
+215.                 url = urljoin(resp.url, requote_uri(url))
+216.             else:
+217.                 url = requote_uri(url)
+218. 
+219.             prepared_request.url = to_native_string(url)
+220. 
+221.             self.rebuild_method(prepared_request, resp)
+222. 
+223.             # https://github.com/psf/requests/issues/1084
+224.             if resp.status_code not in (
+225.                 codes.temporary_redirect,
+226.                 codes.permanent_redirect,
+227.             ):
+228.                 # https://github.com/psf/requests/issues/3490
+229.                 purged_headers = ("Content-Length", "Content-Type", "Transfer-Encoding")
+230.                 for header in purged_headers:
+231.                     prepared_request.headers.pop(header, None)
+232.                 prepared_request.body = None
+233. 
+234.             headers = prepared_request.headers
+235.             headers.pop("Cookie", None)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py.**
+
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py (lines 350-430)
+
+<details>
+<summary>81 lines</summary>
+
+```
+350.         response.status_code = getattr(resp, "status", None)
+351. 
+352.         # Make headers case-insensitive.
+353.         response.headers = CaseInsensitiveDict(getattr(resp, "headers", {}))
+354. 
+355.         # Set encoding.
+356.         response.encoding = get_encoding_from_headers(response.headers)
+357.         response.raw = resp
+358.         response.reason = response.raw.reason
+359. 
+360.         if isinstance(req.url, bytes):
+361.             response.url = urldefragauth(req.url.decode("utf-8"))
+362.         else:
+363.             response.url = urldefragauth(req.url)
+364. 
+365.         # Add new cookies from the server.
+366.         extract_cookies_to_jar(response.cookies, req, resp)
+367. 
+368.         # Give the Response some context.
+369.         response.request = req
+370.         response.connection = self
+371. 
+372.         # Populate connection metadata for introspection.
+373.         response.connection_info = {
+374.             "adapter_class": type(self).__name__,
+375.             "pool_connections": self._pool_connections,
+376.             "pool_maxsize": self._pool_maxsize,
+377.             "pool_block": self._pool_block,
+378.             "is_proxied": bool(getattr(resp, "_pool", None)
+379.                                and getattr(resp._pool, "proxy", None)),
+380.         }
+381. 
+382.         return response
+383. 
+384.     def build_connection_pool_key_attributes(self, request, verify, cert=None):
+385.         """Build the PoolKey attributes used by urllib3 to return a connection.
+386. 
+387.         This looks at the PreparedRequest, the user-specified verify value,
+388.         and the value of the cert parameter to determine what PoolKey values
+389.         to use to select a connection from a given urllib3 Connection Pool.
+390. 
+391.         The SSL related pool key arguments are not consistently set. As of
+392.         this writing, use the following to determine what keys may be in that
+393.         dictionary:
+394. 
+395.         * If ``verify`` is ``True``, ``"ssl_context"`` will be set and will be the
+396.           default Requests SSL Context
+397.         * If ``verify`` is ``False``, ``"ssl_context"`` will not be set but
+398.           ``"cert_reqs"`` will be set
+399.         * If ``verify`` is a string, (i.e., it is a user-specified trust bundle)
+400.           ``"ca_certs"`` will be set if the string is not a directory recognized
+401.           by :py:func:`os.path.isdir`, otherwise ``"ca_cert_dir"`` will be
+402.           set.
+403.         * If ``"cert"`` is specified, ``"cert_file"`` will always be set. If
+404.           ``"cert"`` is a tuple with a second item, ``"key_file"`` will also
+405.           be present
+406. 
+407.         To override these settings, one may subclass this class, call this
+408.         method and use the above logic to change parameters as desired. For
+409.         example, if one wishes to use a custom :py:class:`ssl.SSLContext` one
+410.         must both set ``"ssl_context"`` and based on what else they require,
+411.         alter the other keys to ensure the desired behaviour.
+412. 
+413.         :param request:
+414.             The PreparedReqest being sent over the connection.
+415.         :type request:
+416.             :class:`~requests.models.PreparedRequest`
+417.         :param verify:
+418.             Either a boolean, in which case it controls whether
+419.             we verify the server's TLS certificate, or a string, in which case it
+420.             must be a path to a CA bundle to use.
+421.         :param cert:
+422.             (optional) Any user-provided SSL certificate for client
+423.             authentication (a.k.a., mTLS). This may be a string (i.e., just
+424.             the path to a file which holds both certificate and key) or a
+425.             tuple of length 2 with the certificate file path and key file
+426.             path.
+427.         :returns:
+428.             A tuple of two dictionaries. The first is the "host parameters"
+429.             portion of the Pool Key including scheme, hostname, and port. The
+430.             second is a dictionary of SSLContext related parameters.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py.**
+
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/models.py (lines 420-500)
+
+<details>
+<summary>81 lines</summary>
+
+```
+420.         else:
+421.             url = str(url)
+422. 
+423.         # Remove leading whitespaces from url
+424.         url = url.lstrip()
+425. 
+426.         # Don't do any URL preparation for non-HTTP schemes like `mailto`,
+427.         # `data` etc to work around exceptions from `url_parse`, which
+428.         # handles RFC 3986 only.
+429.         if ":" in url and not url.lower().startswith("http"):
+430.             self.url = url
+431.             return
+432. 
+433.         # Support for unicode domain names and paths.
+434.         try:
+435.             scheme, auth, host, port, path, query, fragment = parse_url(url)
+436.         except LocationParseError as e:
+437.             raise InvalidURL(*e.args)
+438. 
+439.         if not scheme:
+440.             raise MissingSchema(
+441.                 f"Invalid URL {url!r}: No scheme supplied. "
+442.                 f"Perhaps you meant https://{url}?"
+443.             )
+444. 
+445.         if not host:
+446.             raise InvalidURL(f"Invalid URL {url!r}: No host supplied")
+447. 
+448.         # In general, we want to try IDNA encoding the hostname if the string contains
+449.         # non-ASCII characters. This allows users to automatically get the correct IDNA
+450.         # behaviour. For strings containing only ASCII characters, we need to also verify
+451.         # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
+452.         if not unicode_is_ascii(host):
+453.             try:
+454.                 host = self._get_idna_encoded_host(host)
+455.             except UnicodeError:
+456.                 raise InvalidURL("URL has an invalid label.")
+457.         elif host.startswith(("*", ".")):
+458.             raise InvalidURL("URL has an invalid label.")
+459. 
+460.         # Carefully reconstruct the network location
+461.         netloc = auth or ""
+462.         if netloc:
+463.             netloc += "@"
+464.         netloc += host
+465.         if port:
+466.             netloc += f":{port}"
+467. 
+468.         # Bare domains aren't valid URLs.
+469.         if not path:
+470.             path = "/"
+471. 
+472.         if isinstance(params, (str, bytes)):
+473.             params = to_native_string(params)
+474. 
+475.         enc_params = self._encode_params(params)
+476.         if enc_params:
+477.             if query:
+478.                 query = f"{query}&{enc_params}"
+479.             else:
+480.                 query = enc_params
+481. 
+482.         url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+483.         self.url = url
+484. 
+485.     def prepare_headers(self, headers):
+486.         """Prepares the given HTTP headers."""
+487. 
+488.         self.headers = CaseInsensitiveDict()
+489.         if headers:
+490.             for header in headers.items():
+491.                 # Raise exception on invalid header value.
+492.                 check_header_validity(header)
+493.                 name, value = header
+494.                 self.headers[to_native_string(name)] = value
+495. 
+496.     def prepare_body(self, data, files, json=None):
+497.         """Prepares the given HTTP body data."""
+498. 
+499.         # Check if file, fo, generator, iterator.
+500.         # If not, run through normal process.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+I found the regression: `PreparedRequest` keeps fragments, redirect logic preserves them, but `HTTPAdapter.build_response()` then calls `urldefragauth()`, which explicitly strips the fragment back off. I’m checking whether that helper is used elsewhere before making the smallest safe fix.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py.**
+
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py (lines 1048-1068)
+
+<details>
+<summary>21 lines</summary>
+
+```
+1048.         )
+1049. 
+1050. 
+1051. def urldefragauth(url):
+1052.     """
+1053.     Given a url remove the fragment and the authentication part.
+1054. 
+1055.     :rtype: str
+1056.     """
+1057.     scheme, netloc, path, params, query, fragment = urlparse(url)
+1058. 
+1059.     # see func:`prepend_scheme_if_needed`
+1060.     if not netloc:
+1061.         netloc, path = path, netloc
+1062. 
+1063.     netloc = netloc.rsplit("@", 1)[-1]
+1064. 
+1065.     return urlunparse((scheme, netloc, path, params, query, ""))
+1066. 
+1067. 
+1068. def rewind_body(prepared_request):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "urldefragauth\\(",
+  "path": "/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:1051:def urldefragauth(url):
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:361:            response.url = urldefragauth(req.url.decode("utf-8"))
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:363:            response.url = urldefragauth(req.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:562:            url = urldefragauth(request.url)
+```
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py.**
+
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py (lines 1-60)
+
+<details>
+<summary>60 lines</summary>
+
+```
+1. """
+2. requests.adapters
+3. ~~~~~~~~~~~~~~~~~
+4. 
+5. This module contains the transport adapters that Requests uses to define
+6. and maintain connections.
+7. """
+8. 
+9. import os.path
+10. import socket  # noqa: F401
+11. import typing
+12. import warnings
+13. 
+14. from urllib3.exceptions import (
+15.     ClosedPoolError,
+16.     ConnectTimeoutError,
+17.     LocationValueError,
+18.     MaxRetryError,
+19.     NewConnectionError,
+20.     ProtocolError,
+21.     ReadTimeoutError,
+22.     ResponseError,
+23. )
+24. from urllib3.exceptions import HTTPError as _HTTPError
+25. from urllib3.exceptions import InvalidHeader as _InvalidHeader
+26. from urllib3.exceptions import ProxyError as _ProxyError
+27. from urllib3.exceptions import SSLError as _SSLError
+28. from urllib3.poolmanager import PoolManager, proxy_from_url
+29. from urllib3.util import Timeout as TimeoutSauce
+30. from urllib3.util import parse_url
+31. from urllib3.util.retry import Retry
+32. 
+33. from .auth import _basic_auth_str
+34. from .compat import basestring, urlparse
+35. from .cookies import extract_cookies_to_jar
+36. from .exceptions import (
+37.     ConnectionError,
+38.     ConnectTimeout,
+39.     InvalidHeader,
+40.     InvalidProxyURL,
+41.     InvalidSchema,
+42.     InvalidURL,
+43.     ProxyError,
+44.     ReadTimeout,
+45.     RetryError,
+46.     SSLError,
+47. )
+48. from .models import Response
+49. from .structures import CaseInsensitiveDict
+50. from .utils import (
+51.     DEFAULT_CA_BUNDLE_PATH,
+52.     get_auth_from_url,
+53.     get_encoding_from_headers,
+54.     prepend_scheme_if_needed,
+55.     select_proxy,
+56.     urldefragauth,
+57. )
+58. 
+59. try:
+60.     from urllib3.contrib.socks import SOCKSProxyManager
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py.**
+
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py (lines 540-570)
+
+<details>
+<summary>31 lines</summary>
+
+```
+540.         This should not be called from user code, and is only exposed for use
+541.         when subclassing the
+542.         :class:`HTTPAdapter <requests.adapters.HTTPAdapter>`.
+543. 
+544.         :param request: The :class:`PreparedRequest <PreparedRequest>` being sent.
+545.         :param proxies: A dictionary of schemes or schemes and hosts to proxy URLs.
+546.         :rtype: str
+547.         """
+548.         proxy = select_proxy(request.url, proxies)
+549.         scheme = urlparse(request.url).scheme
+550. 
+551.         is_proxied_http_request = proxy and scheme != "https"
+552.         using_socks_proxy = False
+553.         if proxy:
+554.             proxy_scheme = urlparse(proxy).scheme.lower()
+555.             using_socks_proxy = proxy_scheme.startswith("socks")
+556. 
+557.         url = request.path_url
+558.         if url.startswith("//"):  # Don't confuse urllib3
+559.             url = f"/{url.lstrip('/')}"
+560. 
+561.         if is_proxied_http_request and not using_socks_proxy:
+562.             url = urldefragauth(request.url)
+563. 
+564.         return url
+565. 
+566.     def add_headers(self, request, **kwargs):
+567.         """Add any headers needed by the connection. As of v2.0 this does
+568.         nothing by default, but is left for overriding by users that subclass
+569.         the :class:`HTTPAdapter <requests.adapters.HTTPAdapter>`.
+570.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "response\\.url\\s*=|urldefragauth\\(|request\\.url",
+  "path": "/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>17 lines</summary>
+
+```
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:219:            prepared_request.url = to_native_string(url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:288:        url = prepared_request.url
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:291:            response.request.url, url
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:315:        scheme = urlparse(prepared_request.url).scheme
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:483:            auth = get_netrc_auth(request.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:488:            url=request.url,
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/sessions.py:699:        adapter = self.get_adapter(url=request.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:863:    url = request.url
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/utils.py:1051:def urldefragauth(url):
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:85:    parsed_request_url = urlparse(request.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:361:            response.url = urldefragauth(req.url.decode("utf-8"))
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:363:            response.url = urldefragauth(req.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:454:        proxy = select_proxy(request.url, proxies)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:548:        proxy = select_proxy(request.url, proxies)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:549:        scheme = urlparse(request.url).scheme
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:562:            url = urldefragauth(request.url)
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py:627:        self.cert_verify(conn, request.url, verify, cert)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the helper itself is still needed for proxy request URLs, so I’m keeping that behavior intact and only changing how `Response.url` is derived.
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py\n@@\n-from .compat import basestring, urlparse\n+from .compat import basestring, urlparse, urlunparse\n@@\n-        if isinstance(req.url, bytes):\n-            response.url = urldefragauth(req.url.decode(\"utf-8\"))\n-        else:\n-            response.url = urldefragauth(req.url)\n+        if isinstance(req.url, bytes):\n+            response_url = req.url.decode(\"utf-8\")\n+        else:\n+            response_url = req.url\n+\n+        scheme, netloc, path, params, query, fragment = urlparse(response_url)\n+\n+        if not netloc:\n+            netloc, path = path, netloc\n+\n+        netloc = netloc.rsplit(\"@\", 1)[-1]\n+        response.url = urlunparse((scheme, netloc, path, params, query, fragment))\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo/src/requests/adapters.py
+```
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### ✅ `bash`
+
+**Run targeted fragment tests in container**
+
+$ cd /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo && docker exec bugbash-f07435b0 bash -lc 'cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs'
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 2 items
+
+tests/test_lowlevel.py::test_fragment_update_on_redirect PASSED
+tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect 127.0.0.1 - - [23/Apr/2026 02:03:18] "GET /redirect-to?url=get HTTP/1.1" 302 0
+127.0.0.1 - - [23/Apr/2026 02:03:18] "GET /get HTTP/1.1" 200 222
+PASSED
+
+============================== 2 passed in 1.58s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+The fix is behaving as intended on the fragment regressions. I’m grabbing the final diff now so the patch is fully captured.
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `bash`
+
+**Show final patch for adapter fix**
+
+$ cd /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_gpt-5.4_8tyy0xb1/repo && git --no-pager diff -- src/requests/adapters.py
+
+<details>
+<summary>31 lines</summary>
+
+```diff
+diff --git a/src/requests/adapters.py b/src/requests/adapters.py
+index 099782d..cacbc6b 100644
+--- a/src/requests/adapters.py
++++ b/src/requests/adapters.py
+@@ -31,7 +31,7 @@ from urllib3.util import parse_url
+ from urllib3.util.retry import Retry
+ 
+ from .auth import _basic_auth_str
+-from .compat import basestring, urlparse
++from .compat import basestring, urlparse, urlunparse
+ from .cookies import extract_cookies_to_jar
+ from .exceptions import (
+     ConnectionError,
+@@ -358,9 +358,17 @@ class HTTPAdapter(BaseAdapter):
+         response.reason = response.raw.reason
+ 
+         if isinstance(req.url, bytes):
+-            response.url = urldefragauth(req.url.decode("utf-8"))
++            response_url = req.url.decode("utf-8")
+         else:
+-            response.url = urldefragauth(req.url)
++            response_url = req.url
++
++        scheme, netloc, path, params, query, fragment = urlparse(response_url)
++
++        if not netloc:
++            netloc, path = path, netloc
++
++        netloc = netloc.rsplit("@", 1)[-1]
++        response.url = urlunparse((scheme, netloc, path, params, query, fragment))
+ 
+         # Add new cookies from the server.
+         extract_cookies_to_jar(response.cookies, req, resp)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### 💬 Copilot
+
+Fixed the fragment regression in `src/requests/adapters.py` by stopping `Response.url` from going through `urldefragauth()`, which was stripping `#...` off the final URL.
+
+`PreparedRequest.url` and redirect handling were already preserving fragments correctly; the loss happened only when `HTTPAdapter.build_response()` populated `response.url`. The patch now removes embedded auth from the response URL without discarding the fragment, so `response.url` keeps `#section=...` across direct requests and redirect chains.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

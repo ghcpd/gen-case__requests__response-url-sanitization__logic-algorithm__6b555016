@@ -31,7 +31,7 @@ from urllib3.util import parse_url
 from urllib3.util.retry import Retry
 
 from .auth import _basic_auth_str
-from .compat import basestring, urlparse
+from .compat import basestring, urlparse, urlunparse
 from .cookies import extract_cookies_to_jar
 from .exceptions import (
     ConnectionError,
@@ -358,9 +358,17 @@ class HTTPAdapter(BaseAdapter):
         response.reason = response.raw.reason
 
         if isinstance(req.url, bytes):
-            response.url = urldefragauth(req.url.decode("utf-8"))
+            response_url = req.url.decode("utf-8")
         else:
-            response.url = urldefragauth(req.url)
+            response_url = req.url
+
+        scheme, netloc, path, params, query, fragment = urlparse(response_url)
+
+        if not netloc:
+            netloc, path = path, netloc
+
+        netloc = netloc.rsplit("@", 1)[-1]
+        response.url = urlunparse((scheme, netloc, path, params, query, fragment))
 
         # Add new cookies from the server.
         extract_cookies_to_jar(response.cookies, req, resp)
