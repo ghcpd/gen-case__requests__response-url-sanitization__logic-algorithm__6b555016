@@ -1,0 +1,65 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-opus-4.6_d1nwa3z5/repo  (read & edit files here)
+- Docker container: bugbash-01b6beb3  (test here, repo mounted at /repo)
+
+## Problem Statement
+## URL fragments lost after upgrading requests
+
+Hi all,
+
+I just upgraded to the latest version of requests and noticed something odd. I have a web app that uses URL fragments (the `#` part of URLs) and after the upgrade, the fragment portion of URLs is being silently dropped from the response.
+
+For example, I'm making a request to a URL like `https://myapp.example.com/documents/view/#section=intro&page=3` and following a couple of redirects. Previously the `response.url` would preserve the fragment at the end, but now it's just returning the URL without anything after the `#`. So instead of getting back something like `https://myapp.example.com/final-page/#section=intro`, I'm just getting `https://myapp.example.com/final-page/`.
+
+This is causing problems downstream in my app because I use the response URL to build links for my users, and the fragment info is important for deep-linking into specific sections of pages.
+
+Here's roughly what I'm doing:
+
+```python
+import requests
+
+r = requests.get('https://myapp.example.com/documents/view/#section=intro')
+print(r.url)  # Fragment is now missing!
+```
+
+I'm pretty sure this worked fine before the upgrade. I'm on Python 3.10 and also tried 3.11, same issue on both.
+
+I'm not sure what could have changed. Maybe some URL parsing dependency got updated? Or maybe there's a new normalization step that's being too aggressive? I checked my urllib3 version and it seems fine.
+
+This happens even with simple requests that don't involve redirects, but it's especially annoying with redirect chains because the fragments used to get carried over correctly between redirects.
+
+Any ideas? Is this intentional or a regression?
+
+Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-01b6beb3 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-opus-4.6_d1nwa3z5/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-01b6beb3 bash -c "cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-opus-4.6_d1nwa3z5/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-opus-4.6_d1nwa3z5/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-01b6beb3 bash -c "cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-opus-4.6_d1nwa3z5/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
