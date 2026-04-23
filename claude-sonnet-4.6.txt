@@ -1,0 +1,1070 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `ba1ba0d2-65f2-429e-b8a0-5cfa7998bf74`  
+> - **Started:** 4/23/2026, 2:02:21 AM  
+> - **Duration:** 2m 57s  
+> - **Exported:** 4/23/2026, 2:05:18 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_df03eae7.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_df03eae7.txt.**
+
+/tmp/prompt_df03eae7.txt
+
+<details>
+<summary>66 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo  (read & edit files here)
+8. - Docker container: bugbash-2ebe5996  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## URL fragments lost after upgrading requests
+12. 
+13. Hi all,
+14. 
+15. I just upgraded to the latest version of requests and noticed something odd. I have a web app that uses URL fragments (the `#` part of URLs) and after the upgrade, the fragment portion of URLs is being silently dropped from the response.
+16. 
+17. For example, I'm making a request to a URL like `https://myapp.example.com/documents/view/#section=intro&page=3` and following a couple of redirects. Previously the `response.url` would preserve the fragment at the end, but now it's just returning the URL without anything after the `#`. So instead of getting back something like `https://myapp.example.com/final-page/#section=intro`, I'm just getting `https://myapp.example.com/final-page/`.
+18. 
+19. This is causing problems downstream in my app because I use the response URL to build links for my users, and the fragment info is important for deep-linking into specific sections of pages.
+20. 
+21. Here's roughly what I'm doing:
+22. 
+23. ```python
+24. import requests
+25. 
+26. r = requests.get('https://myapp.example.com/documents/view/#section=intro')
+27. print(r.url)  # Fragment is now missing!
+28. ```
+29. 
+30. I'm pretty sure this worked fine before the upgrade. I'm on Python 3.10 and also tried 3.11, same issue on both.
+31. 
+32. I'm not sure what could have changed. Maybe some URL parsing dependency got updated? Or maybe there's a new normalization step that's being too aggressive? I checked my urllib3 version and it seems fine.
+33. 
+34. This happens even with simple requests that don't involve redirects, but it's especially annoying with redirect chains because the fragments used to get carried over correctly between redirects.
+35. 
+36. Any ideas? Is this intentional or a regression?
+37. 
+38. Thanks!
+39. 
+40. ## Setup (if needed)
+41. ```bash
+42. docker exec bugbash-2ebe5996 bash -c "cd /repo && pip install -e ."
+43. ```
+44. 
+45. ## Testing
+46. Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo are immediately visible
+47. in the container. No sync step is needed.
+48. ```bash
+49. docker exec bugbash-2ebe5996 bash -c "cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs"
+50. ```
+51. 
+52. ## Workflow
+53. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo.
+54.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo.
+57. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+58.    docker exec bugbash-2ebe5996 bash -c "cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs"
+59. 5. **Iterate** until all tests pass.
+60. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo && git diff` to output the final patch.
+61. 
+62. IMPORTANT:
+63. - Only modify files necessary to fix the bug.
+64. - Do NOT refactor or change unrelated code.
+65. - Ensure ALL existing tests still pass.
+66.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `glob`
+
+**src/**/*.py**
+
+"src/**/*.py"
+
+<details>
+<summary>18 matches</summary>
+
+```
+./src/requests/utils.py
+./src/requests/hooks.py
+./src/requests/packages.py
+./src/requests/compat.py
+./src/requests/help.py
+./src/requests/auth.py
+./src/requests/_internal_utils.py
+./src/requests/__init__.py
+./src/requests/adapters.py
+./src/requests/sessions.py
+./src/requests/structures.py
+./src/requests/__version__.py
+./src/requests/models.py
+./src/requests/cookies.py
+./src/requests/exceptions.py
+./src/requests/api.py
+./src/requests/certs.py
+./src/requests/status_codes.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `grep`
+
+**src**
+
+"fragment" (src)
+
+<details>
+<summary>13 matches</summary>
+
+```
+src/requests/utils.py:983:    scheme, auth, host, port, path, query, fragment = parsed
+src/requests/utils.py:1002:    return urlunparse((scheme, netloc, path, "", query, fragment))
+src/requests/utils.py:1053:    Given a url remove the fragment and the authentication part.
+src/requests/utils.py:1057:    scheme, netloc, path, params, query, fragment = urlparse(url)
+src/requests/cookies.py:65:                parsed.fragment,
+src/requests/sessions.py:177:        previous_fragment = urlparse(req.url).fragment
+src/requests/sessions.py:203:            # Normalize url case and attach previous fragment if needed (RFC 7231 7.1.2)
+src/requests/sessions.py:205:            if parsed.fragment == "" and previous_fragment:
+src/requests/sessions.py:206:                parsed = parsed._replace(fragment=previous_fragment)
+src/requests/sessions.py:207:            elif parsed.fragment:
+src/requests/sessions.py:208:                previous_fragment = parsed.fragment
+src/requests/models.py:435:            scheme, auth, host, port, path, query, fragment = parse_url(url)
+src/requests/models.py:482:        url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at src/requests/sessions.py.**
+
+src/requests/sessions.py (lines 160-230)
+
+<details>
+<summary>71 lines</summary>
+
+```
+160.     def resolve_redirects(
+161.         self,
+162.         resp,
+163.         req,
+164.         stream=False,
+165.         timeout=None,
+166.         verify=True,
+167.         cert=None,
+168.         proxies=None,
+169.         yield_requests=False,
+170.         **adapter_kwargs,
+171.     ):
+172.         """Receives a Response. Returns a generator of Responses or Requests."""
+173. 
+174.         hist = []  # keep track of history
+175. 
+176.         url = self.get_redirect_target(resp)
+177.         previous_fragment = urlparse(req.url).fragment
+178.         while url:
+179.             prepared_request = req.copy()
+180. 
+181.             # Update history and keep track of redirects.
+182.             resp.history = hist[:]
+183.             hist.append(resp)
+184. 
+185.             try:
+186.                 resp.content  # Consume socket so it can be released
+187.             except (ChunkedEncodingError, ContentDecodingError, RuntimeError):
+188.                 resp.raw.read(decode_content=False)
+189. 
+190.             if len(resp.history) >= self.max_redirects:
+191.                 raise TooManyRedirects(
+192.                     f"Exceeded {self.max_redirects} redirects.", response=resp
+193.                 )
+194. 
+195.             # Release the connection back into the pool.
+196.             resp.close()
+197. 
+198.             # Handle redirection without scheme (see: RFC 1808 Section 4)
+199.             if url.startswith("//"):
+200.                 parsed_rurl = urlparse(resp.url)
+201.                 url = ":".join([to_native_string(parsed_rurl.scheme), url])
+202. 
+203.             # Normalize url case and attach previous fragment if needed (RFC 7231 7.1.2)
+204.             parsed = urlparse(url)
+205.             if parsed.fragment == "" and previous_fragment:
+206.                 parsed = parsed._replace(fragment=previous_fragment)
+207.             elif parsed.fragment:
+208.                 previous_fragment = parsed.fragment
+209.             url = parsed.geturl()
+210. 
+211.             # Facilitate relative 'location' headers, as allowed by RFC 7231.
+212.             # (e.g. '/path/to/resource' instead of 'http://domain.tld/path/to/resource')
+213.             # Compliant with RFC3986, we percent encode the url.
+214.             if not parsed.netloc:
+215.                 url = urljoin(resp.url, requote_uri(url))
+216.             else:
+217.                 url = requote_uri(url)
+218. 
+219.             prepared_request.url = to_native_string(url)
+220. 
+221.             self.rebuild_method(prepared_request, resp)
+222. 
+223.             # https://github.com/psf/requests/issues/1084
+224.             if resp.status_code not in (
+225.                 codes.temporary_redirect,
+226.                 codes.permanent_redirect,
+227.             ):
+228.                 # https://github.com/psf/requests/issues/3490
+229.                 purged_headers = ("Content-Length", "Content-Type", "Transfer-Encoding")
+230.                 for header in purged_headers:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at src/requests/models.py.**
+
+src/requests/models.py (lines 425-490)
+
+<details>
+<summary>66 lines</summary>
+
+```
+425. 
+426.         # Don't do any URL preparation for non-HTTP schemes like `mailto`,
+427.         # `data` etc to work around exceptions from `url_parse`, which
+428.         # handles RFC 3986 only.
+429.         if ":" in url and not url.lower().startswith("http"):
+430.             self.url = url
+431.             return
+432. 
+433.         # Support for unicode domain names and paths.
+434.         try:
+435.             scheme, auth, host, port, path, query, fragment = parse_url(url)
+436.         except LocationParseError as e:
+437.             raise InvalidURL(*e.args)
+438. 
+439.         if not scheme:
+440.             raise MissingSchema(
+441.                 f"Invalid URL {url!r}: No scheme supplied. "
+442.                 f"Perhaps you meant https://{url}?"
+443.             )
+444. 
+445.         if not host:
+446.             raise InvalidURL(f"Invalid URL {url!r}: No host supplied")
+447. 
+448.         # In general, we want to try IDNA encoding the hostname if the string contains
+449.         # non-ASCII characters. This allows users to automatically get the correct IDNA
+450.         # behaviour. For strings containing only ASCII characters, we need to also verify
+451.         # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
+452.         if not unicode_is_ascii(host):
+453.             try:
+454.                 host = self._get_idna_encoded_host(host)
+455.             except UnicodeError:
+456.                 raise InvalidURL("URL has an invalid label.")
+457.         elif host.startswith(("*", ".")):
+458.             raise InvalidURL("URL has an invalid label.")
+459. 
+460.         # Carefully reconstruct the network location
+461.         netloc = auth or ""
+462.         if netloc:
+463.             netloc += "@"
+464.         netloc += host
+465.         if port:
+466.             netloc += f":{port}"
+467. 
+468.         # Bare domains aren't valid URLs.
+469.         if not path:
+470.             path = "/"
+471. 
+472.         if isinstance(params, (str, bytes)):
+473.             params = to_native_string(params)
+474. 
+475.         enc_params = self._encode_params(params)
+476.         if enc_params:
+477.             if query:
+478.                 query = f"{query}&{enc_params}"
+479.             else:
+480.                 query = enc_params
+481. 
+482.         url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+483.         self.url = url
+484. 
+485.     def prepare_headers(self, headers):
+486.         """Prepares the given HTTP headers."""
+487. 
+488.         self.headers = CaseInsensitiveDict()
+489.         if headers:
+490.             for header in headers.items():
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at src/requests/utils.py.**
+
+src/requests/utils.py (lines 975-1010)
+
+<details>
+<summary>36 lines</summary>
+
+```
+975. 
+976. def prepend_scheme_if_needed(url, new_scheme):
+977.     """Given a URL that may or may not have a scheme, prepend the given scheme.
+978.     Does not replace a present scheme with the one provided as an argument.
+979. 
+980.     :rtype: str
+981.     """
+982.     parsed = parse_url(url)
+983.     scheme, auth, host, port, path, query, fragment = parsed
+984. 
+985.     # A defect in urlparse determines that there isn't a netloc present in some
+986.     # urls. We previously assumed parsing was overly cautious, and swapped the
+987.     # netloc and path. Due to a lack of tests on the original defect, this is
+988.     # maintained with parse_url for backwards compatibility.
+989.     netloc = parsed.netloc
+990.     if not netloc:
+991.         netloc, path = path, netloc
+992. 
+993.     if auth:
+994.         # parse_url doesn't provide the netloc with auth
+995.         # so we'll add it ourselves.
+996.         netloc = "@".join([auth, netloc])
+997.     if scheme is None:
+998.         scheme = new_scheme
+999.     if path is None:
+1000.         path = ""
+1001. 
+1002.     return urlunparse((scheme, netloc, path, "", query, fragment))
+1003. 
+1004. 
+1005. def get_auth_from_url(url):
+1006.     """Given a url with authentication components, extract them into a tuple of
+1007.     username,password.
+1008. 
+1009.     :rtype: (str,str)
+1010.     """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at src/requests/utils.py.**
+
+src/requests/utils.py (lines 1045-1080)
+
+<details>
+<summary>36 lines</summary>
+
+```
+1045.         raise InvalidHeader(
+1046.             f"Invalid leading whitespace, reserved character(s), or return "
+1047.             f"character(s) in header {header_kind}: {header_part!r}"
+1048.         )
+1049. 
+1050. 
+1051. def urldefragauth(url):
+1052.     """
+1053.     Given a url remove the fragment and the authentication part.
+1054. 
+1055.     :rtype: str
+1056.     """
+1057.     scheme, netloc, path, params, query, fragment = urlparse(url)
+1058. 
+1059.     # see func:`prepend_scheme_if_needed`
+1060.     if not netloc:
+1061.         netloc, path = path, netloc
+1062. 
+1063.     netloc = netloc.rsplit("@", 1)[-1]
+1064. 
+1065.     return urlunparse((scheme, netloc, path, params, query, ""))
+1066. 
+1067. 
+1068. def rewind_body(prepared_request):
+1069.     """Move file pointer back to its recorded starting position
+1070.     so it can be read again on redirect.
+1071.     """
+1072.     body_seek = getattr(prepared_request.body, "seek", None)
+1073.     if body_seek is not None and isinstance(
+1074.         prepared_request._body_position, integer_types
+1075.     ):
+1076.         try:
+1077.             body_seek(prepared_request._body_position)
+1078.         except OSError:
+1079.             raise UnrewindableBodyError(
+1080.                 "An error occurred when rewinding request body for redirect."
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at src/requests/models.py.**
+
+src/requests/models.py (lines 395-440)
+
+<details>
+<summary>46 lines</summary>
+
+```
+395.     def prepare_method(self, method):
+396.         """Prepares the given HTTP method."""
+397.         self.method = method
+398.         if self.method is not None:
+399.             self.method = to_native_string(self.method.upper())
+400. 
+401.     @staticmethod
+402.     def _get_idna_encoded_host(host):
+403.         import idna
+404. 
+405.         try:
+406.             host = idna.encode(host, uts46=True).decode("utf-8")
+407.         except idna.IDNAError:
+408.             raise UnicodeError
+409.         return host
+410. 
+411.     def prepare_url(self, url, params):
+412.         """Prepares the given HTTP URL."""
+413.         #: Accept objects that have string representations.
+414.         #: We're unable to blindly call unicode/str functions
+415.         #: as this will include the bytestring indicator (b'')
+416.         #: on python 3.x.
+417.         #: https://github.com/psf/requests/pull/2238
+418.         if isinstance(url, bytes):
+419.             url = url.decode("utf8")
+420.         else:
+421.             url = str(url)
+422. 
+423.         # Remove leading whitespaces from url
+424.         url = url.lstrip()
+425. 
+426.         # Don't do any URL preparation for non-HTTP schemes like `mailto`,
+427.         # `data` etc to work around exceptions from `url_parse`, which
+428.         # handles RFC 3986 only.
+429.         if ":" in url and not url.lower().startswith("http"):
+430.             self.url = url
+431.             return
+432. 
+433.         # Support for unicode domain names and paths.
+434.         try:
+435.             scheme, auth, host, port, path, query, fragment = parse_url(url)
+436.         except LocationParseError as e:
+437.             raise InvalidURL(*e.args)
+438. 
+439.         if not scheme:
+440.             raise MissingSchema(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `grep`
+
+**src/requests/models.py**
+
+"from.*import.*parse_url|import.*parse_url" (src/requests/models.py)
+
+```
+src/requests/models.py:25:from urllib3.util import parse_url
+```
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `grep`
+
+**src/requests/utils.py**
+
+"def requote_uri|def unquote_unreserved" (src/requests/utils.py)
+
+```
+src/requests/utils.py:623:def unquote_unreserved(uri):
+src/requests/utils.py:647:def requote_uri(uri):
+```
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at src/requests/utils.py.**
+
+src/requests/utils.py (lines 623-690)
+
+<details>
+<summary>68 lines</summary>
+
+```
+623. def unquote_unreserved(uri):
+624.     """Un-escape any percent-escape sequences in a URI that are unreserved
+625.     characters. This leaves all reserved, illegal and non-ASCII bytes encoded.
+626. 
+627.     :rtype: str
+628.     """
+629.     parts = uri.split("%")
+630.     for i in range(1, len(parts)):
+631.         h = parts[i][0:2]
+632.         if len(h) == 2 and h.isalnum():
+633.             try:
+634.                 c = chr(int(h, 16))
+635.             except ValueError:
+636.                 raise InvalidURL(f"Invalid percent-escape sequence: '{h}'")
+637. 
+638.             if c in UNRESERVED_SET:
+639.                 parts[i] = c + parts[i][2:]
+640.             else:
+641.                 parts[i] = f"%{parts[i]}"
+642.         else:
+643.             parts[i] = f"%{parts[i]}"
+644.     return "".join(parts)
+645. 
+646. 
+647. def requote_uri(uri):
+648.     """Re-quote the given URI.
+649. 
+650.     This function passes the given URI through an unquote/quote cycle to
+651.     ensure that it is fully and consistently quoted.
+652. 
+653.     :rtype: str
+654.     """
+655.     safe_with_percent = "!#$%&'()*+,/:;=?@[]~"
+656.     safe_without_percent = "!#$&'()*+,/:;=?@[]~"
+657.     try:
+658.         # Unquote only the unreserved characters
+659.         # Then quote only illegal characters (do not quote reserved,
+660.         # unreserved, or '%')
+661.         return quote(unquote_unreserved(uri), safe=safe_with_percent)
+662.     except InvalidURL:
+663.         # We couldn't unquote the given URI, so let's try quoting it, but
+664.         # there may be unquoted '%'s in the URI. We need to make sure they're
+665.         # properly quoted so they do not cause issues elsewhere.
+666.         return quote(uri, safe=safe_without_percent)
+667. 
+668. 
+669. def address_in_network(ip, net):
+670.     """This function allows you to check if an IP belongs to a network subnet
+671. 
+672.     Example: returns True if ip = 192.168.1.1 and net = 192.168.1.0/24
+673.              returns False if ip = 192.168.1.1 and net = 192.168.100.0/24
+674. 
+675.     :rtype: bool
+676.     """
+677.     ipaddr = struct.unpack("=L", socket.inet_aton(ip))[0]
+678.     netaddr, bits = net.split("/")
+679.     netmask = struct.unpack("=L", socket.inet_aton(dotted_netmask(int(bits))))[0]
+680.     network = struct.unpack("=L", socket.inet_aton(netaddr))[0] & netmask
+681.     return (ipaddr & netmask) == (network & netmask)
+682. 
+683. 
+684. def dotted_netmask(mask):
+685.     """Converts mask from /xx format to xxx.xxx.xxx.xxx
+686. 
+687.     Example: if mask is 24 function returns 255.255.255.0
+688. 
+689.     :rtype: str
+690.     """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `grep`
+
+**src/requests**
+
+"response\.url\s*=|resp\.url\s*=|\.url\s*="" (src/requests)
+
+```
+src/requests/adapters.py:361:            response.url = urldefragauth(req.url.decode("utf-8"))
+src/requests/adapters.py:363:            response.url = urldefragauth(req.url)
+```
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `grep`
+
+**src/requests/adapters.py**
+
+"url|fragment|response" (src/requests/adapters.py)
+
+<details>
+<summary>111 matches</summary>
+
+```
+src/requests/adapters.py:14:from urllib3.exceptions import (
+src/requests/adapters.py:22:    ResponseError,
+src/requests/adapters.py:24:from urllib3.exceptions import HTTPError as _HTTPError
+src/requests/adapters.py:25:from urllib3.exceptions import InvalidHeader as _InvalidHeader
+src/requests/adapters.py:26:from urllib3.exceptions import ProxyError as _ProxyError
+src/requests/adapters.py:27:from urllib3.exceptions import SSLError as _SSLError
+src/requests/adapters.py:28:from urllib3.poolmanager import PoolManager, proxy_from_url
+src/requests/adapters.py:29:from urllib3.util import Timeout as TimeoutSauce
+src/requests/adapters.py:30:from urllib3.util import parse_url
+src/requests/adapters.py:31:from urllib3.util.retry import Retry
+src/requests/adapters.py:34:from .compat import basestring, urlparse
+src/requests/adapters.py:40:    InvalidProxyURL,
+src/requests/adapters.py:42:    InvalidURL,
+src/requests/adapters.py:48:from .models import Response
+src/requests/adapters.py:52:    get_auth_from_url,
+src/requests/adapters.py:56:    urldefragauth,
+src/requests/adapters.py:60:    from urllib3.contrib.socks import SOCKSProxyManager
+src/requests/adapters.py:77:def _urllib3_request_context(
+src/requests/adapters.py:85:    parsed_request_url = urlparse(request.url)
+src/requests/adapters.py:86:    scheme = parsed_request_url.scheme.lower()
+src/requests/adapters.py:87:    port = parsed_request_url.port
+src/requests/adapters.py:108:        "host": parsed_request_url.hostname,
+src/requests/adapters.py:123:        """Sends PreparedRequest object. Returns Response object.
+src/requests/adapters.py:145:    """The built-in HTTP Adapter for urllib3.
+src/requests/adapters.py:148:    HTTPS urls by implementing the Transport Adapter interface. This class will
+src/requests/adapters.py:152:    :param pool_connections: The number of urllib3 connection pools to cache.
+src/requests/adapters.py:159:        which we retry a request, import urllib3's ``Retry`` class and pass
+src/requests/adapters.py:220:        """Initializes a urllib3 PoolManager.
+src/requests/adapters.py:226:        :param connections: The number of urllib3 connection pools to cache.
+src/requests/adapters.py:244:        """Return urllib3 ProxyManager for the given proxy.
+src/requests/adapters.py:250:        :param proxy: The proxy to return a urllib3 ProxyManager for.
+src/requests/adapters.py:253:        :rtype: urllib3.ProxyManager
+src/requests/adapters.py:258:            username, password = get_auth_from_url(proxy)
+src/requests/adapters.py:270:            manager = self.proxy_manager[proxy] = proxy_from_url(
+src/requests/adapters.py:281:    def cert_verify(self, conn, url, verify, cert):
+src/requests/adapters.py:286:        :param conn: The urllib3 connection object associated with the cert.
+src/requests/adapters.py:287:        :param url: The requested URL.
+src/requests/adapters.py:293:        if url.lower().startswith("https") and verify:
+src/requests/adapters.py:337:    def build_response(self, req, resp):
+src/requests/adapters.py:338:        """Builds a :class:`Response <requests.Response>` object from a urllib3
+src/requests/adapters.py:339:        response. This should not be called from user code, and is only exposed
+src/requests/adapters.py:343:        :param req: The :class:`PreparedRequest <PreparedRequest>` used to generate the response.
+src/requests/adapters.py:344:        :param resp: The urllib3 response object.
+src/requests/adapters.py:345:        :rtype: requests.Response
+src/requests/adapters.py:347:        response = Response()
+src/requests/adapters.py:350:        response.status_code = getattr(resp, "status", None)
+src/requests/adapters.py:353:        response.headers = CaseInsensitiveDict(getattr(resp, "headers", {}))
+src/requests/adapters.py:356:        response.encoding = get_encoding_from_headers(response.headers)
+src/requests/adapters.py:357:        response.raw = resp
+src/requests/adapters.py:358:        response.reason = response.raw.reason
+src/requests/adapters.py:360:        if isinstance(req.url, bytes):
+src/requests/adapters.py:361:            response.url = urldefragauth(req.url.decode("utf-8"))
+src/requests/adapters.py:363:            response.url = urldefragauth(req.url)
+src/requests/adapters.py:366:        extract_cookies_to_jar(response.cookies, req, resp)
+src/requests/adapters.py:368:        # Give the Response some context.
+src/requests/adapters.py:369:        response.request = req
+src/requests/adapters.py:370:        response.connection = self
+src/requests/adapters.py:373:        response.connection_info = {
+src/requests/adapters.py:382:        return response
+src/requests/adapters.py:385:        """Build the PoolKey attributes used by urllib3 to return a connection.
+src/requests/adapters.py:389:        to use to select a connection from a given urllib3 Connection Pool.
+src/requests/adapters.py:432:        return _urllib3_request_context(request, verify, cert, self.poolmanager)
+src/requests/adapters.py:435:        """Returns a urllib3 connection for the given request and TLS settings.
+src/requests/adapters.py:452:            urllib3.ConnectionPool
+src/requests/adapters.py:454:        proxy = select_proxy(request.url, proxies)
+src/requests/adapters.py:462:            raise InvalidURL(e, request=request)
+src/requests/adapters.py:465:            proxy_url = parse_url(proxy)
+src/requests/adapters.py:466:            if not proxy_url.host:
+src/requests/adapters.py:467:                raise InvalidProxyURL(
+src/requests/adapters.py:468:                    "Please check proxy URL. It is malformed "
+src/requests/adapters.py:483:    def get_connection(self, url, proxies=None):
+src/requests/adapters.py:487:        Returns a urllib3 connection for the given URL. This should not be
+src/requests/adapters.py:491:        :param url: The URL to connect to.
+src/requests/adapters.py:493:        :rtype: urllib3.ConnectionPool
+src/requests/adapters.py:504:        proxy = select_proxy(url, proxies)
+src/requests/adapters.py:508:            proxy_url = parse_url(proxy)
+src/requests/adapters.py:509:            if not proxy_url.host:
+src/requests/adapters.py:510:                raise InvalidProxyURL(
+src/requests/adapters.py:511:                    "Please check proxy URL. It is malformed "
+src/requests/adapters.py:515:            conn = proxy_manager.connection_from_url(url)
+src/requests/adapters.py:518:            parsed = urlparse(url)
+src/requests/adapters.py:519:            url = parsed.geturl()
+src/requests/adapters.py:520:            conn = self.poolmanager.connection_from_url(url)
+src/requests/adapters.py:534:    def request_url(self, request, proxies):
+src/requests/adapters.py:535:        """Obtain the url to use when making the final request.
+src/requests/adapters.py:537:        If the message is being sent through a HTTP proxy, the full URL has to
+src/requests/adapters.py:538:        be used. Otherwise, we should only use the path portion of the URL.
+src/requests/adapters.py:545:        :param proxies: A dictionary of schemes or schemes and hosts to proxy URLs.
+src/requests/adapters.py:548:        proxy = select_proxy(request.url, proxies)
+src/requests/adapters.py:549:        scheme = urlparse(request.url).scheme
+src/requests/adapters.py:554:            proxy_scheme = urlparse(proxy).scheme.lower()
+src/requests/adapters.py:557:        url = request.path_url
+src/requests/adapters.py:558:        if url.startswith("//"):  # Don't confuse urllib3
+src/requests/adapters.py:559:            url = f"/{url.lstrip('/')}"
+src/requests/adapters.py:562:            url = urldefragauth(request.url)
+src/requests/adapters.py:564:        return url
+src/requests/adapters.py:582:        through a proxy. This works with urllib3 magic to ensure that they are
+src/requests/adapters.py:590:        :param proxy: The url of the proxy being used for this request.
+src/requests/adapters.py:594:        username, password = get_auth_from_url(proxy)
+src/requests/adapters.py:604:        """Sends PreparedRequest object. Returns Response object.
+src/requests/adapters.py:611:        :type timeout: float or tuple or urllib3 Timeout object
+src/requests/adapters.py:617:        :rtype: requests.Response
+src/requests/adapters.py:625:            raise InvalidURL(e, request=request)
+src/requests/adapters.py:627:        self.cert_verify(conn, request.url, verify, cert)
+src/requests/adapters.py:628:        url = self.request_url(request, proxies)
+src/requests/adapters.py:655:            resp = conn.urlopen(
+src/requests/adapters.py:657:                url=url,
+src/requests/adapters.py:678:            if isinstance(e.reason, ResponseError):
+src/requests/adapters.py:685:                # This branch is for urllib3 v1.22 and later.
+src/requests/adapters.py:698:                # This branch is for urllib3 versions earlier than v1.22
+src/requests/adapters.py:707:        return self.build_response(request, resp)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### 💬 Copilot
+
+Found the bug! In `adapters.py`, `build_response` calls `urldefragauth(req.url)` which explicitly strips the fragment (line 361-363). The `urldefragauth` function's purpose is to remove BOTH auth and fragments.
+
+The fix: preserve the fragment when setting `response.url`.
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### ✅ `view`
+
+**view the file at src/requests/adapters.py.**
+
+src/requests/adapters.py (lines 30-60)
+
+<details>
+<summary>31 lines</summary>
+
+```
+30. from urllib3.util import parse_url
+31. from urllib3.util.retry import Retry
+32. 
+33. from .auth import _basic_auth_str
+34. from .compat import basestring, urlparse
+35. from .cookies import extract_cookies_to_jar
+36. from .exceptions import (
+37.     ConnectionError,
+38.     ConnectTimeout,
+39.     InvalidHeader,
+40.     InvalidProxyURL,
+41.     InvalidSchema,
+42.     InvalidURL,
+43.     ProxyError,
+44.     ReadTimeout,
+45.     RetryError,
+46.     SSLError,
+47. )
+48. from .models import Response
+49. from .structures import CaseInsensitiveDict
+50. from .utils import (
+51.     DEFAULT_CA_BUNDLE_PATH,
+52.     get_auth_from_url,
+53.     get_encoding_from_headers,
+54.     prepend_scheme_if_needed,
+55.     select_proxy,
+56.     urldefragauth,
+57. )
+58. 
+59. try:
+60.     from urllib3.contrib.socks import SOCKSProxyManager
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `view`
+
+**view the file at src/requests/adapters.py.**
+
+src/requests/adapters.py (lines 355-375)
+
+<details>
+<summary>21 lines</summary>
+
+```
+355.         # Set encoding.
+356.         response.encoding = get_encoding_from_headers(response.headers)
+357.         response.raw = resp
+358.         response.reason = response.raw.reason
+359. 
+360.         if isinstance(req.url, bytes):
+361.             response.url = urldefragauth(req.url.decode("utf-8"))
+362.         else:
+363.             response.url = urldefragauth(req.url)
+364. 
+365.         # Add new cookies from the server.
+366.         extract_cookies_to_jar(response.cookies, req, resp)
+367. 
+368.         # Give the Response some context.
+369.         response.request = req
+370.         response.connection = self
+371. 
+372.         # Populate connection metadata for introspection.
+373.         response.connection_info = {
+374.             "adapter_class": type(self).__name__,
+375.             "pool_connections": self._pool_connections,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo/src/requests/adapters.py.**
+
+/tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo/src/requests/adapters.py
+
+```
+File /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo/src/requests/adapters.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### ✅ `bash`
+
+**Run fragment-related tests**
+
+$ docker exec bugbash-2ebe5996 bash -c "cd /repo && python3 -m pytest tests/test_lowlevel.py::test_fragment_update_on_redirect tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect -xvs 2>&1"
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 2 items
+
+tests/test_lowlevel.py::test_fragment_update_on_redirect PASSED
+tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect 127.0.0.1 - - [23/Apr/2026 02:03:41] "GET /redirect-to?url=get HTTP/1.1" 302 0
+127.0.0.1 - - [23/Apr/2026 02:03:41] "GET /get HTTP/1.1" 200 222
+PASSED
+
+============================== 2 passed in 1.87s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 24s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me also run the broader test suite to ensure no regressions:
+
+---
+
+<sub>⏱️ 1m 25s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-2ebe5996 bash -c "cd /repo && python3 -m pytest tests/ -x --timeout=60 -q 2>&1 | tail -30"
+
+```
+ERROR: usage: __main__.py [options] [file_or_dir] [file_or_dir] [...]
+__main__.py: error: unrecognized arguments: --timeout=60
+  inifile: /repo/pyproject.toml
+  rootdir: /repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 48s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-2ebe5996 bash -c "cd /repo && python3 -m pytest tests/ -x -q 2>&1 | tail -20"
+
+<details>
+<summary>18 lines</summary>
+
+```
+warnings.warn(
+
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+tests/test_utils.py::TestContentEncodingDetection::test_none
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta charset="UTF-8">]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta http-equiv="Content-type" content="text/html;charset=UTF-8">]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta http-equiv="Content-type" content="text/html;charset=UTF-8" />]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<?xml version="1.0" encoding="UTF-8"?>]
+tests/test_utils.py::TestContentEncodingDetection::test_precedence
+  /repo/src/requests/utils.py:484: DeprecationWarning: In requests 3.0, get_encodings_from_content will be removed. For more information, please see the discussion on issue #2266. (This warning should only appear once.)
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+603 passed, 15 skipped, 1 xfailed, 18 warnings in 78.45s (0:01:18)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 52s</sub>
+
+### 💬 Copilot
+
+All 603 tests pass. Now let me show the final patch:
+
+---
+
+<sub>⏱️ 2m 52s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__requests__response-url-sanitization__logic-algorithm__6b555016_claude-sonnet-4.6_jtnvao2d/repo && git diff
+
+<details>
+<summary>20 lines</summary>
+
+```diff
+diff --git a/src/requests/adapters.py b/src/requests/adapters.py
+index 099782d..f7e239b 100644
+--- a/src/requests/adapters.py
++++ b/src/requests/adapters.py
+@@ -358,9 +358,14 @@ class HTTPAdapter(BaseAdapter):
+         response.reason = response.raw.reason
+ 
+         if isinstance(req.url, bytes):
+-            response.url = urldefragauth(req.url.decode("utf-8"))
++            req_url = req.url.decode("utf-8")
+         else:
+-            response.url = urldefragauth(req.url)
++            req_url = req.url
++        # Strip auth but preserve fragment
++        fragment = urlparse(req_url).fragment
++        response.url = urldefragauth(req_url)
++        if fragment:
++            response.url = f"{response.url}#{fragment}"
+ 
+         # Add new cookies from the server.
+         extract_cookies_to_jar(response.cookies, req, resp)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 57s</sub>
+
+### 💬 Copilot
+
+**Root cause**: In `adapters.py`, `build_response` sets `response.url` by calling `urldefragauth(req.url)`, which intentionally strips both auth credentials AND the URL fragment. This caused fragments to be silently dropped from `response.url`.
+
+**Fix**: Extract the fragment from the request URL before calling `urldefragauth`, then re-append it to `response.url`. This preserves fragments while still stripping auth credentials.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
