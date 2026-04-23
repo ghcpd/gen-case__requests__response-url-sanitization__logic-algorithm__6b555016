@@ -358,9 +358,14 @@ class HTTPAdapter(BaseAdapter):
         response.reason = response.raw.reason
 
         if isinstance(req.url, bytes):
-            response.url = urldefragauth(req.url.decode("utf-8"))
+            req_url = req.url.decode("utf-8")
         else:
-            response.url = urldefragauth(req.url)
+            req_url = req.url
+        # Strip auth but preserve fragment
+        fragment = urlparse(req_url).fragment
+        response.url = urldefragauth(req_url)
+        if fragment:
+            response.url = f"{response.url}#{fragment}"
 
         # Add new cookies from the server.
         extract_cookies_to_jar(response.cookies, req, resp)
